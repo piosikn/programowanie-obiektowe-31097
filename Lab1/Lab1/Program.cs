@@ -41,7 +41,7 @@ while (true)
     }
     else
     {
-        Console.WriteLine("Musisz podać liczbę większą od zera!");
+        continue;
     }
 }
 */
