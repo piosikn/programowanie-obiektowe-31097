@@ -1,60 +1,93 @@
-﻿/*
-Car car1 = new Car(model:"Sedan",year:2005);
-Car car2 = new Car(model:"Combi",year:2008);
-Car car3 = new Car(model:"SUV",year:2010);
+﻿using Lab2.Models;
+using Newtonsoft.Json;
 
-car1.ShowMe();
-car2.ShowMe();
-car3.ShowMe();
+var path = Path.Combine(Directory.GetCurrentDirectory(), "data.json");
+var txt = File.ReadAllText(path);
+var data = JsonConvert.DeserializeObject<List<Car>>(txt);
 
-Console.WriteLine("Twoje auto: {0}", car1.Model);
-class Car
+
+bool continueApp = true;
+do
 {
-    string model;
-    int year;
-
-    public string Model
+    Console.WriteLine("Wybierz opcję z menu: ");
+    Console.WriteLine("1. Lista pojazdów");
+    Console.WriteLine("2. Dodaj pojazd");
+    Console.WriteLine("3. Usuń pojazd");
+    Console.WriteLine("4. Edytuj kolor pojazdu");
+    Console.WriteLine("0. Exit");
+    
+    var option = Console.ReadLine();
+    switch (option)
     {
-        get { return model; }
+        case "1":
+            for (int i = 0; i < data.Count; i++)
+            {
+                Console.WriteLine("ID: {0}",i);
+                data[i].ShowMe();
+            }
+            break;
+        case "2":
+            AddCar();
+            break;
+        case "3":
+            RemoveCar();
+            break;
+        case "4":
+            UpdateColor();
+            break;
+        case "0":
+            continueApp = false;
+            break;
+        default:
+            Console.WriteLine("Nieznana opcja.");
+            break;
     }
+    Console.Write("\n");
+} while (continueApp);
 
-    public int Year
-    {
-        get { return year; }
-    }
-    public Car(string model, int year)
-    {
-        this.model = model;
-        this.year = year;
-    }
-    public void ShowMe()
-    {
-        Console.WriteLine($"Nadwozie: {model}, Rok: {year}");
-    }
-}
-*/
 
-Osoba osoba1 = new Osoba(imie:"Tomek",wiek:12);
-Osoba osoba2 = new Osoba(imie:"Jan",wiek:14);
-Osoba osoba3 = new Osoba(imie:"Tadeusz",wiek:18);
-
-osoba1.PrzedstawSie();
-osoba2.PrzedstawSie();
-osoba3.PrzedstawSie();
-class Osoba
+void AddCar()
 {
-    string imie;
-    int wiek;
+    Console.WriteLine("Podaj model: ");
+    var model = Console.ReadLine();
+    Console.WriteLine("Podaj kolor: ");
+    var color = Console.ReadLine();
+    Console.WriteLine("Podaj rok: "); 
+    var success = int.TryParse(Console.ReadLine(), out int year);
+    if (!success || model == null || color == null)
+    {
+        Console.WriteLine("Niepoprawne dane.");
+        return;
+    }
 
-    
-    public Osoba(string imie, int wiek)
-    {
-        this.imie = imie;
-        this.wiek = wiek;
-    }
-    public void PrzedstawSie()
-    {
-        Console.WriteLine($"Mam na imię {imie} i mam {wiek} lat.");
-    }
-    
+    data.Add(new Car(model,year, color));
 }
+
+void RemoveCar()
+{
+    Console.WriteLine("Podaj id pojazdu: "); 
+    var success = int.TryParse(Console.ReadLine(), out int vehicle_id);
+    if (!success)
+    {
+        Console.WriteLine("Niepoprawne dane.");
+        return;   
+    }
+    
+    data.Remove(data[vehicle_id]);
+}
+
+void UpdateColor()
+{
+    Console.WriteLine("Podaj id pojazdu: "); 
+    var success = int.TryParse(Console.ReadLine(), out int vehicle_id);
+    if (!success)
+    {
+        Console.WriteLine("Niepoprawne dane.");
+        return;   
+    }
+    data[vehicle_id].UpdateColor();
+}
+4
+
+var json = JsonConvert.SerializeObject(data);
+File.WriteAllText(path, json);
